@@ -1,6 +1,6 @@
 import { htmlError } from './html'
 
-export const USERNAME_PATTERN = '[A-Za-z0-9А-Яа-яЁёІіЇїЄєҐґ]+'
+export const USERNAME_PATTERN = '[A-Za-z0-9]+'
 
 export function validateForm(values: {
   username: string
@@ -11,7 +11,7 @@ export function validateForm(values: {
   file: File | null
 }): string | null {
   if (!new RegExp(`^${USERNAME_PATTERN}$`).test(values.username.trim())) {
-    return 'User Name must contain only letters and numbers'
+    return 'User Name must contain only Latin letters and numbers'
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
     return 'E-mail format is invalid'

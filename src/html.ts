@@ -1,7 +1,41 @@
 const ALLOWED_TAGS = new Set(['a', 'code', 'i', 'strong'])
+const LINK_ATTRIBUTES = new Set(['href', 'title'])
 
 const HTML_ERROR =
-  'Invalid HTML structure or unsupported tags. Allowed tags: a, code, i, strong'
+  'Invalid HTML. Allowed tags: a, code, i, strong. A link may only have href and title.'
+
+function attributesAllowed(tag: string, raw: string, selfClosing: boolean): boolean {
+  let attrs = selfClosing ? raw.replace(/\/\s*$/, '') : raw
+  attrs = attrs.trim()
+  if (!attrs) return tag !== 'a'
+
+  const seen = new Set<string>()
+  let href = ''
+  let rest = attrs
+
+  while (rest.length > 0) {
+    const match = /^([a-z]+)="([^"]*)"/.exec(rest)
+    if (!match) return false
+
+    const name = match[1]
+    const allowed = tag === 'a' && LINK_ATTRIBUTES.has(name)
+    if (!allowed || seen.has(name)) return false
+    seen.add(name)
+    if (name === 'href') href = match[2]
+
+    rest = rest.slice(match[0].length).trim()
+  }
+
+  if (tag !== 'a') return true
+  if (!seen.has('href')) return false
+
+  try {
+    const url = new URL(href)
+    return url.protocol === 'http:' || url.protocol === 'https:'
+  } catch {
+    return false
+  }
+}
 
 export function htmlError(html: string): string | null {
   if (!html.trim()) return 'Text is required'
@@ -14,13 +48,16 @@ export function htmlError(html: string): string | null {
   while ((match = tags.exec(html))) {
     if (html.slice(cursor, match.index).includes('<')) return HTML_ERROR
 
-    const name = match[1].toLowerCase()
+    const name = match[1]
     if (!ALLOWED_TAGS.has(name)) return HTML_ERROR
 
     const token = match[0]
+    const selfClosing = token.endsWith('/>')
     if (token.startsWith('</')) {
       if (match[2].trim() || stack.pop() !== name) return HTML_ERROR
-    } else if (!token.endsWith('/>')) {
+    } else if (!attributesAllowed(name, match[2], selfClosing)) {
+      return HTML_ERROR
+    } else if (!selfClosing) {
       stack.push(name)
     }
 

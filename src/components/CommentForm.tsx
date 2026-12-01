@@ -204,7 +204,7 @@ export default function CommentForm({
           required
           maxLength={100}
           pattern={USERNAME_PATTERN}
-          title="Latin, Russian or Ukrainian letters and numbers"
+          title="Latin letters and numbers"
           autoComplete="username"
         />
       </label>
