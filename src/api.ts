@@ -6,8 +6,10 @@ import type {
   SortOrder,
 } from './types'
 
+const API_ORIGIN = 'https://comments-api-m5oh.onrender.com'
+
 export const api = axios.create({
-  baseURL: '/api',
+  baseURL: `${API_ORIGIN}/api`,
 })
 
 api.interceptors.response.use(
@@ -43,7 +45,7 @@ export async function getUploadText(id: string): Promise<string> {
 }
 
 export function uploadUrl(id: string): string {
-  return `/api/uploads/${id}`
+  return `${API_ORIGIN}/api/uploads/${id}`
 }
 
 function readError(error: unknown): string {
